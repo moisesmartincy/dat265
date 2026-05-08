@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace SaaS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        .navbar-brand { font-family: serif; font-style: italic; font-weight: bold; font-size: 2rem; color: #d32f2f !important; }
+        .nav-link { text-transform: uppercase; font-size: 0.85rem; font-weight: 600; color: #333 !important; }
+        .nav-link.active { border-bottom: 2px solid #d32f2f; }
+        .search-bar { border-bottom: 1px solid #ccc; padding: 10px 0; }
+        .form-search { border: none; border-bottom: 1px solid transparent; width: 100%; }
+        .form-search:focus { outline: none; border-bottom: 1px solid #000; }
+        .cursor-pointer { cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <header class="bg-white py-3 border-bottom">
+        <div class="container d-flex justify-content-between align-items-center">
+            <ul class="nav">
+                <li class="nav-item"><a class="nav-link" href="#">Mujer</a></li>
+                <li class="nav-item"><a class="nav-link active" href="#">Hombre</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Niños</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Familia</a></li>
+            </ul>
+
+            <a class="navbar-brand mx-auto" href="{{ url_for('store.home') }}">textilón<small style="font-size:0.5rem">saas</small></a>
+
+            <div class="d-flex gap-3 text-dark align-items-center">
+                <i class="bi bi-search h5 cursor-pointer"></i>
+                <a href="#" class="text-dark"><i class="bi bi-cart h5"></i></a>
+                <i class="bi bi-heart h5"></i>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.tipo_usuario == 'cliente' %}
+                        <span class="small text-decoration-none">Hola, {{ current_user.nombre.split()[0] if current_user.nombre else 'Usuario' }}</span>
+                    {% else %}
+                        <span class="small text-decoration-none">Hola, {{ current_user.nombre_completo.split()[0] if current_user.nombre_completo else 'Usuario' }}</span>
+                    {% endif %}
+                    <a href="{{ url_for('auth.logout') }}" class="text-danger"><i class="bi bi-box-arrow-right h5"></i></a>
+                {% else %}
+                    <a href="{{ url_for('auth.login') }}" class="text-dark"><i class="bi bi-person h5"></i></a>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <div class="container mt-4 mb-4">
+        <div class="d-flex align-items-center border p-2 bg-white">
+            <div class="px-3 border-end text-danger fw-bold">
+                <i class="bi bi-slash-circle"></i> Ocultar filtros
+            </div>
+            <div class="flex-grow-1 px-3">
+                <input type="text" placeholder="Buscar productos..." class="form-search text-muted">
+            </div>
+            <div class="px-3 text-muted small">
+                Sin Resultados
+            </div>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

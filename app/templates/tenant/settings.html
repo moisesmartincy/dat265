@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block title %}Configuración - {{ current_user.empresa.nombre_comercial }}{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-light bg-light mb-4 rounded px-3">
+    <span class="navbar-brand mb-0 h1"><i class="bi bi-gear-fill"></i> Configuración de Cuenta</span>
+    <a href="{{ url_for('tenant.dashboard') }}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver al Dashboard
+    </a>
+</nav>
+
+<div class="row">
+    <div class="col-md-8">
+        
+        <div class="card card-shadow border-0 mb-4">
+            <div class="card-header bg-white border-bottom fw-bold text-primary">
+                <i class="bi bi-person-lines-fill"></i> Mis Datos Personales
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('tenant.update_profile') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" name="nombre" class="form-control" value="{{ current_user.nombre_completo }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo Electrónico</label>
+                        <input type="email" name="email" class="form-control" value="{{ current_user.email }}" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-shadow border-0 mb-4">
+            <div class="card-header bg-white border-bottom fw-bold text-dark">
+                <i class="bi bi-shield-lock"></i> Cambiar Contraseña
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('tenant.change_password') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Contraseña Actual</label>
+                            <input type="password" name="current_password" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Nueva Contraseña</label>
+                            <input type="password" name="new_password" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="text-end">
+                        <button type="submit" class="btn btn-dark">Actualizar Contraseña</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card border-danger mb-4">
+            <div class="card-header bg-danger text-white fw-bold">
+                <i class="bi bi-exclamation-triangle-fill"></i> ZONA DE PELIGRO
+            </div>
+            <div class="card-body text-danger">
+                <h5 class="card-title">Eliminar Empresa</h5>
+                <p class="card-text small">
+                    Esta acción es irreversible. Se eliminará permanentemente:
+                    <ul>
+                        <li>Tu cuenta de usuario</li>
+                        <li>Todos los productos</li>
+                        <li>El historial de ventas</li>
+                    </ul>
+                </p>
+                <button type="button" class="btn btn-outline-danger w-100" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    Sí, eliminar mi empresa
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">¿Estás absolutamente seguro?</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Escribe <strong>"ELIMINAR"</strong> abajo para confirmar que quieres borrar la empresa <strong>{{ current_user.empresa.nombre_comercial }}</strong>.</p>
+                <form method="POST" action="{{ url_for('tenant.delete_company') }}">
+                    <input type="text" name="confirmacion" class="form-control mb-3" placeholder="Escribe ELIMINAR" required pattern="ELIMINAR">
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-danger">Confirmar Eliminación</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

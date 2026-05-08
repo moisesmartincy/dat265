@@ -1,0 +1,52 @@
+{% extends "base_store.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <h6 class="fw-bold mb-3">CATEGORÍAS <i class="bi bi-chevron-up float-end"></i></h6>
+        <ul class="list-unstyled small text-muted">
+            {% for cat in categorias %}
+                <li class="mb-2"><a href="#" class="text-decoration-none text-secondary">{{ cat.nombre }}</a></li>
+            {% endfor %}
+            <li class="mb-2">Bóxers y calzoncillos</li>
+            <li class="mb-2">Pijamas</li>
+            <li class="mb-2">Medias y calcetines</li>
+            <li class="mb-2 fw-bold text-dark bg-light p-1 rounded">Joggers y sudaderas</li>
+        </ul>
+        
+        <hr>
+        <h6 class="fw-bold mt-4 mb-3">TIPO DE PRODUCTO <i class="bi bi-chevron-down float-end"></i></h6>
+    </div>
+
+    <div class="col-md-9">
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            {% for producto in productos %}
+            <div class="col">
+                <div class="card h-100 border-0">
+                    <div class="position-relative bg-light overflow-hidden">
+                         <img src="{{ producto.imagen_principal_url }}" class="card-img-top" alt="{{ producto.nombre }}" style="object-fit: cover; height: 350px;">
+                    </div>
+                    
+                    <div class="card-body px-0 pt-3">
+                        <h6 class="card-title text-uppercase font-monospace mb-1" style="font-size: 0.9rem;">
+                            {{ producto.nombre }}
+                        </h6>
+                        <p class="card-text fw-bold mb-1">{{ producto.precio_venta }} BOB</p>
+                        
+                        <div class="d-flex gap-2 mb-2">
+                            <span class="rounded-circle bg-dark border" style="width:15px; height:15px;"></span>
+                            <span class="rounded-circle bg-primary border" style="width:15px; height:15px;"></span>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center text-muted small">
+                            <span>4 tallas</span>
+                            <span>S <i class="bi bi-chevron-down"></i></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

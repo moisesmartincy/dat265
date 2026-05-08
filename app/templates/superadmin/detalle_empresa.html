@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Detalles de Empresa - Superadmin{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 rounded px-3">
+    <a class="navbar-brand text-warning fw-bold" href="#">
+        <i class="bi bi-building"></i> DETALLES DE EMPRESA
+    </a>
+    <div class="ms-auto d-flex align-items-center">
+        <a href="{{ url_for('superadmin.editar_empresa', empresa_id=empresa.id) }}" 
+           class="btn btn-primary btn-sm me-2">
+            <i class="bi bi-pencil"></i> Editar
+        </a>
+        <a href="{{ url_for('superadmin.dashboard') }}" class="btn btn-outline-light btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+        <span class="text-white me-3 small">Admin: {{ current_user.email }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm">Salir</a>
+    </div>
+</nav>
+
+<!-- Tarjetas de Resumen -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h1 class="display-5 fw-bold">{{ stats.usuarios }}</h1>
+                <p class="mb-0"><i class="bi bi-people"></i> Usuarios</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h1 class="display-5 fw-bold">{{ stats.productos }}</h1>
+                <p class="mb-0"><i class="bi bi-box"></i> Productos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h1 class="display-5 fw-bold">{{ stats.categorias }}</h1>
+                <p class="mb-0"><i class="bi bi-tags"></i> Categorías</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card {% if empresa.esta_activa %}bg-success{% else %}bg-danger{% endif %} text-white">
+            <div class="card-body text-center">
+                <h5 class="fw-bold">
+                    {% if empresa.esta_activa %}
+                    <i class="bi bi-check-circle"></i> ACTIVA
+                    {% else %}
+                    <i class="bi bi-x-circle"></i> INACTIVA
+                    {% endif %}
+                </h5>
+                <p class="mb-0">Estado</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Información Principal -->
+    <div class="col-md-8">
+        <div class="card card-shadow border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-primary">
+                    <i class="bi bi-info-circle"></i> Información de la Empresa
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Nombre Comercial:</th>
+                                <td>{{ empresa.nombre_comercial }}</td>
+                            </tr>
+                            <tr>
+                                <th>Razón Social:</th>
+                                <td>{{ empresa.razon_social or 'No registrada' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Identificador Fiscal:</th>
+                                <td>{{ empresa.identificador_fiscal or 'No registrado' }}</td>
+                            </tr>
+                            <tr>
+                                <th>Fecha de Creación:</th>
+                                <td>{{ empresa.fecha_creacion.strftime('%d/%m/%Y %H:%M') }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th width="40%">Subdominio:</th>
+                                <td>
+                                    <a href="/{{ empresa.subdominio_o_slug }}" target="_blank" 
+                                       class="text-decoration-none">
+                                        /{{ empresa.subdominio_o_slug }}
+                                        <i class="bi bi-box-arrow-up-right"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Moneda:</th>
+                                <td>{{ empresa.moneda_pref }}</td>
+                            </tr>
+                            <tr>
+                                <th>Impuesto:</th>
+                                <td>{{ empresa.porcentaje_impuesto }}%</td>
+                            </tr>
+                            <tr>
+                                <th>Estado:</th>
+                                <td>
+                                    {% if empresa.esta_activa %}
+                                    <span class="badge bg-success">Activa</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactiva</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Productos Recientes -->
+        <div class="card card-shadow border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-primary">
+                    <i class="bi bi-box"></i> Productos Recientes
+                </h5>
+                <span class="badge bg-primary">{{ stats.productos }} productos</span>
+            </div>
+            <div class="card-body">
+                {% if productos %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Precio</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for producto in productos %}
+                            <tr>
+                                <td>{{ producto.nombre|truncate(40) }}</td>
+                                <td>${{ producto.precio_venta }}</td>
+                                <td>
+                                    {% if producto.activo %}
+                                    <span class="badge bg-success">Activo</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Inactivo</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-3">
+                    <i class="bi bi-box" style="font-size: 2rem;"></i>
+                    <p class="mt-2">No hay productos registrados</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel Derecho - Plan y Acciones -->
+    <div class="col-md-4">
+        <!-- Plan Actual -->
+        <div class="card card-shadow border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-primary">
+                    <i class="bi bi-credit-card"></i> Plan Actual
+                </h5>
+            </div>
+            <div class="card-body text-center">
+                <h3 class="text-primary">{{ empresa.plan.nombre }}</h3>
+                <h2 class="fw-bold">${{ empresa.plan.precio_mensual }}</h2>
+                <p class="text-muted">por mes</p>
+                
+                <hr>
+                
+                <div class="text-start">
+                    <p><i class="bi bi-people"></i> {{ empresa.plan.limite_usuarios }} usuarios máx.</p>
+                    <p><i class="bi bi-box"></i> {{ empresa.plan.limite_productos }} productos máx.</p>
+                    {% if empresa.plan.permite_reportes_avanzados %}
+                    <p><i class="bi bi-graph-up text-success"></i> Reportes Avanzados</p>
+                    {% else %}
+                    <p><i class="bi bi-graph-up text-muted"></i> Reportes Básicos</p>
+                    {% endif %}
+                </div>
+                
+                <div class="mt-3">
+                    <form method="POST" action="{{ url_for('superadmin.cambiar_plan_empresa', empresa_id=empresa.id) }}">
+                        <select name="plan_id" class="form-select mb-2" onchange="this.form.submit()">
+                            {% for plan in planes %}
+                            <option value="{{ plan.id }}" {% if empresa.plan_id == plan.id %}selected{% endif %}>
+                                {{ plan.nombre }} - ${{ plan.precio_mensual }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usuarios -->
+        <div class="card card-shadow border-0 mb-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold text-primary">
+                    <i class="bi bi-people"></i> Usuarios ({{ usuarios|length }})
+                </h5>
+                <a href="{{ url_for('superadmin.gestionar_usuarios', empresa_id=empresa.id) }}" 
+                   class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus"></i> Agregar
+                </a>
+            </div>
+            <div class="card-body">
+                {% if usuarios %}
+                <div class="list-group list-group-flush">
+                    {% for usuario in usuarios %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>{{ usuario.nombre_completo }}</strong><br>
+                            <small class="text-muted">{{ usuario.email }}</small>
+                        </div>
+                        <span class="badge {% if usuario.activo %}bg-success{% else %}bg-danger{% endif %}">
+                            {{ 'Activo' if usuario.activo else 'Inactivo' }}
+                        </span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-3">
+                    <i class="bi bi-person-x" style="font-size: 2rem;"></i>
+                    <p class="mt-2">No hay usuarios registrados</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Acciones Rápidas -->
+        <div class="card card-shadow border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-primary">
+                    <i class="bi bi-lightning"></i> Acciones Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if empresa.esta_activa %}
+                    <a href="{{ url_for('superadmin.toggle_estado_empresa', empresa_id=empresa.id) }}" 
+                       class="btn btn-warning" onclick="return confirm('¿Desactivar esta empresa?')">
+                        <i class="bi bi-pause"></i> Desactivar Empresa
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('superadmin.toggle_estado_empresa', empresa_id=empresa.id) }}" 
+                       class="btn btn-success" onclick="return confirm('¿Activar esta empresa?')">
+                        <i class="bi bi-play"></i> Activar Empresa
+                    </a>
+                    {% endif %}
+                    
+                    <a href="/{{ empresa.subdominio_o_slug }}" target="_blank" class="btn btn-info">
+                        <i class="bi bi-eye"></i> Ver Tienda Pública
+                    </a>
+                    
+                    <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash"></i> Eliminar Empresa
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de Eliminación -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-danger"><i class="bi bi-exclamation-triangle-fill"></i> 
+                    <strong>¡ADVERTENCIA!</strong> Esta acción eliminará permanentemente:
+                </p>
+                <ul>
+                    <li>La empresa: <strong>{{ empresa.nombre_comercial }}</strong></li>
+                    <li>Todos los productos ({{ stats.productos }})</li>
+                    <li>Todos los usuarios ({{ stats.usuarios }})</li>
+                    <li>Todas las categorías ({{ stats.categorias }})</li>
+                </ul>
+                <p class="fw-bold">Esta acción NO se puede deshacer.</p>
+                
+                <form method="POST" action="{{ url_for('superadmin.eliminar_empresa', empresa_id=empresa.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">Para confirmar, escribe "ELIMINAR":</label>
+                        <input type="text" class="form-control" name="confirmacion" 
+                               placeholder="Escribe ELIMINAR" required pattern="ELIMINAR">
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-trash"></i> Eliminar Permanentemente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+# Entornos virtuales
+venv/
+.venv/
+env/
+
+# Variables de entorno (Contienen contraseñas)
+.env
+
+# Archivos temporales de Python
+__pycache__/
+*.pyc
+
+# Archivo de Word y temporales

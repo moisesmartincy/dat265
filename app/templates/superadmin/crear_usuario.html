@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Crear Usuario - {{ empresa.nombre_comercial }}{% endblock %}
+
+{% block content %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4 rounded px-3">
+    <a class="navbar-brand text-warning fw-bold" href="#">
+        <i class="bi bi-person-plus"></i> CREAR USUARIO
+    </a>
+    <div class="ms-auto d-flex align-items-center">
+        <a href="{{ url_for('superadmin.gestionar_usuarios', empresa_id=empresa.id) }}" 
+           class="btn btn-outline-light btn-sm me-2">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+        <span class="text-white me-3 small">Admin: {{ current_user.email }}</span>
+        <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-light btn-sm">Salir</a>
+    </div>
+</nav>
+
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card card-shadow border-0">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-primary">
+                    <i class="bi bi-building"></i> {{ empresa.nombre_comercial }}
+                </h5>
+                <p class="mb-0 text-muted">Crear nuevo usuario</p>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('superadmin.crear_usuario_empresa', empresa_id=empresa.id) }}">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre Completo *</label>
+                        <input type="text" class="form-control" name="nombre_completo" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" name="email" required>
+                        <div class="form-text">El usuario usará este email para iniciar sesión</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña *</label>
+                        <input type="password" class="form-control" name="password" required>
+                        <div class="form-text">Mínimo 8 caracteres</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Rol *</label>
+                        <select class="form-select" name="rol_id" required>
+                            {% for rol in roles %}
+                            <option value="{{ rol.id }}">{{ rol.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" name="activo" checked>
+                        <label class="form-check-label">Usuario activo</label>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('superadmin.gestionar_usuarios', empresa_id=empresa.id) }}" 
+                           class="btn btn-secondary">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Crear Usuario
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
